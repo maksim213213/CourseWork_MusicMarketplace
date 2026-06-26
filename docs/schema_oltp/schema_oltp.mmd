@@ -1,0 +1,12 @@
+erDiagram
+    artist ||--o{ album : has
+    album  ||--o{ track : contains
+    genre  ||--o{ track : classifies
+    media_type ||--o{ track : format
+    employee ||--o{ employee : manages
+    employee ||--o{ customer : supports
+    customer ||--o{ invoice : places
+    invoice  ||--o{ invoice_line : contains
+    track    ||--o{ invoice_line : sold_as
+    playlist ||--o{ playlist_track : groups
+    track    ||--o{ playlist_track : appears_in

@@ -1,0 +1,9 @@
+email,first_name,last_name,title,manager_email,birth_date,hire_date,address,city,state,country,postal_code,phone
+andrew.adams@musicmarket.com,Andrew,Adams,General Manager,,1968-04-10,2025-04-09,888 Peter Mountains,Lake Paulstad,Kentucky,USA,98453,2517531952
+nancy.edwards@musicmarket.com,Nancy,Edwards,Sales Manager,andrew.adams@musicmarket.com,1983-06-21,2024-02-22,772 Bryan Trail,Johnsonborough,Arizona,USA,26645,5546868740
+steve.johnson@musicmarket.com,Steve,Johnson,Sales Manager,andrew.adams@musicmarket.com,1977-03-25,2023-11-30,1566 Kline Lights Suite 277,Sandrahaven,Louisiana,USA,11329,001-661-969-2845x1154
+jane.peacock@musicmarket.com,Jane,Peacock,Sales Support Agent,nancy.edwards@musicmarket.com,1985-05-03,2021-06-07,7059 Hill Turnpike Apt. 165,North Douglas,Rhode Island,USA,89379,902.713.5569x092
+margaret.park@musicmarket.com,Margaret,Park,Sales Support Agent,nancy.edwards@musicmarket.com,1977-09-22,2023-10-16,565 Wright Crescent,Lake Jacobhaven,Missouri,USA,74120,344-473-9473
+laura.callahan@musicmarket.com,Laura,Callahan,Sales Support Agent,nancy.edwards@musicmarket.com,1993-08-05,2021-08-12,55188 Vance Vista Apt. 258,North Tracie,Florida,USA,31530,805.989.5782x9114
+robert.king@musicmarket.com,Robert,King,Sales Support Agent,steve.johnson@musicmarket.com,1982-10-19,2023-10-31,51778 Anderson Village,Port Tammy,Nevada,USA,66412,7186242253
+michael.mitchell@musicmarket.com,Michael,Mitchell,IT Manager,andrew.adams@musicmarket.com,1993-05-14,2020-03-15,49818 Brittany Prairie Apt. 299,Meganshire,Arizona,USA,04219,909-643-9690

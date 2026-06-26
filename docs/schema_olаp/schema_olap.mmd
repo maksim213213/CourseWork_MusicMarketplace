@@ -1,0 +1,12 @@
+erDiagram
+    dim_artist ||--o{ dim_album : snowflake
+    dim_album  ||--o{ dim_track : snowflake
+    dim_genre  ||--o{ dim_track : snowflake
+    dim_media_type ||--o{ dim_track : snowflake
+    dim_date     ||--o{ fact_sales : when
+    dim_customer ||--o{ fact_sales : who
+    dim_track    ||--o{ fact_sales : what
+    dim_employee ||--o{ fact_sales : rep
+    dim_genre    ||--o{ fact_genre_monthly : agg
+    dim_playlist ||--o{ bridge_playlist_track : link
+    dim_track    ||--o{ bridge_playlist_track : link

@@ -1,0 +1,4 @@
+# local credentials / secrets
+.env
+.env.*
+!.env.example
