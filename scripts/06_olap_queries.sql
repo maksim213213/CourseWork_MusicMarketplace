@@ -23,9 +23,9 @@ JOIN dim_date d ON d.date_key = f.date_key
 GROUP BY d.year, d.month, d.month_name
 ORDER BY d.year, d.month;
 
--- Q3. Revenue by current customer country -----------------------------------
+-- Q3. Revenue by customer country at the time of the sale -------------------
 SELECT c.country,
-       COUNT(DISTINCT c.customer_bk) AS customers,
+       COUNT(DISTINCT c.src_customer_id) AS customers,
        SUM(f.line_total)             AS revenue
 FROM fact_sales f
 JOIN dim_customer c ON c.customer_key = f.customer_key
@@ -48,9 +48,9 @@ LIMIT 10;
 SELECT customer_bk, first_name, last_name, city, country,
        valid_from, valid_to, is_current
 FROM dim_customer
-WHERE customer_bk IN (SELECT customer_bk FROM dim_customer
-                      GROUP BY customer_bk HAVING COUNT(*) > 1)
-ORDER BY customer_bk, valid_from;
+WHERE src_customer_id IN (SELECT src_customer_id FROM dim_customer
+                         GROUP BY src_customer_id HAVING COUNT(*) > 1)
+ORDER BY src_customer_id, valid_from;
 
 -- Q6. Biggest playlists (via the bridge table) ------------------------------
 SELECT p.playlist_name, COUNT(*) AS tracks

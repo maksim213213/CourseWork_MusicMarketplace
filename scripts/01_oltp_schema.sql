@@ -120,3 +120,73 @@ CREATE INDEX IF NOT EXISTS ix_customer_rep     ON customer(support_rep_id);
 CREATE INDEX IF NOT EXISTS ix_invoice_customer ON invoice(customer_id);
 CREATE INDEX IF NOT EXISTS ix_invline_invoice  ON invoice_line(invoice_id);
 CREATE INDEX IF NOT EXISTS ix_invline_track    ON invoice_line(track_id);
+
+-- Source history used by the warehouse SCD2 dimension.
+-- Install once before source changes; safe to rerun on an existing OLTP.
+-- The journal is source-side and is committed/rolled back with the customer.
+-- It records every tracked change, including several changes between ETL runs.
+\set ON_ERROR_STOP on
+BEGIN;
+LOCK TABLE oltp.customer IN SHARE ROW EXCLUSIVE MODE;
+CREATE SCHEMA IF NOT EXISTS etl_source;
+CREATE TABLE IF NOT EXISTS etl_source.customer_history (
+    history_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    customer_id INT NOT NULL,
+    email VARCHAR(150) NOT NULL,
+    first_name VARCHAR(100), last_name VARCHAR(100),
+    city VARCHAR(100), state VARCHAR(100), country VARCHAR(100),
+    support_rep_id INT,
+    support_rep VARCHAR(200),
+    effective_at TIMESTAMP NOT NULL,
+    recorded_at TIMESTAMP NOT NULL DEFAULT clock_timestamp(),
+    UNIQUE (customer_id, effective_at)
+);
+
+-- Baseline: history before installation is unknown. Existing DWH versions
+-- are preserved by ETL, never replaced with this baseline.
+INSERT INTO etl_source.customer_history
+    (customer_id, email, first_name, last_name, city, state, country,
+     support_rep_id, support_rep, effective_at)
+SELECT c.customer_id, c.email, c.first_name, c.last_name, c.city, c.state,
+       c.country, c.support_rep_id, e.first_name || ' ' || e.last_name,
+       TIMESTAMP '1900-01-01'
+FROM oltp.customer c
+LEFT JOIN oltp.employee e ON e.employee_id = c.support_rep_id
+WHERE NOT EXISTS (SELECT 1 FROM etl_source.customer_history h
+                  WHERE h.customer_id = c.customer_id);
+
+CREATE OR REPLACE FUNCTION etl_source.capture_customer_history()
+RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+    previous_time TIMESTAMP;
+    change_time TIMESTAMP;
+BEGIN
+    IF TG_OP = 'UPDATE' THEN
+        IF (NEW.email, NEW.first_name, NEW.last_name, NEW.city, NEW.state,
+            NEW.country, NEW.support_rep_id) IS NOT DISTINCT FROM
+           (OLD.email, OLD.first_name, OLD.last_name, OLD.city, OLD.state,
+            OLD.country, OLD.support_rep_id) THEN
+            RETURN NEW;
+        END IF;
+    END IF;
+    SELECT max(effective_at) INTO previous_time
+    FROM etl_source.customer_history WHERE customer_id = NEW.customer_id;
+    change_time := CASE WHEN previous_time IS NULL THEN TIMESTAMP '1900-01-01'
+                        ELSE greatest(clock_timestamp()::timestamp,
+                                      previous_time + interval '1 microsecond') END;
+    INSERT INTO etl_source.customer_history
+        (customer_id, email, first_name, last_name, city, state, country,
+         support_rep_id, support_rep, effective_at)
+    SELECT NEW.customer_id, NEW.email, NEW.first_name, NEW.last_name,
+           NEW.city, NEW.state, NEW.country, NEW.support_rep_id,
+           e.first_name || ' ' || e.last_name, change_time
+    FROM (VALUES (1)) AS one(n)
+    LEFT JOIN oltp.employee e ON e.employee_id = NEW.support_rep_id;
+    RETURN NEW;
+END;
+$$;
+DROP TRIGGER IF EXISTS customer_history_capture ON oltp.customer;
+CREATE TRIGGER customer_history_capture
+AFTER INSERT OR UPDATE ON oltp.customer
+FOR EACH ROW EXECUTE FUNCTION etl_source.capture_customer_history();
+COMMIT;
